@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: uid-license-auth
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: uid-auth-db
+          property: connectionString
+
+databases:
+  - name: uid-auth-db
+    plan: free
+    databaseName: uid_auth
+    user: uid_auth_user
